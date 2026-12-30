@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BOMBER-BENCH · Fun Experiment #01: 8 OpenCode Go Models in a Bomberman Arena</title>
+  <meta name="description" content="A playful, experimental AI benchmark where 8 models on OpenCode Go battle in a deterministic 9×9 Bomberman tournament. Real recorded replays, cost-vs-survival charts, awards, and live AI thoughts.">
+  <meta name="theme-color" content="#1b4dff">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="preload" href="data/leaderboard.json" as="fetch" crossorigin>
+  <link rel="stylesheet" href="site.css">
+  <script>document.documentElement.classList.add("js")</script>
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#cup">Skip to tournament</a>
+
+  <!-- STICKY ARCADE HUD NAV -->
+  <nav class="hud-nav" aria-label="Primary">
+    <div class="wrap hud-nav-in">
+      <a class="logo" href="#top" id="top">
+        <span class="logo-badge"><img src="favicon.svg" width="24" height="24" alt="" aria-hidden="true"></span>
+        <span>BOMBER<strong>BENCH</strong></span>
+      </a>
+      <div class="nav-links">
+        <a href="#cup">Cup Tree</a>
+        <a href="#arena">Real Replays</a>
+        <a href="#leaderboard">Rankings</a>
+        <a href="#lab">Lab Charts</a>
+        <a href="#awards">Awards &amp; Quotes</a>
+        <a href="#vs">VS Mode</a>
+        <a href="#rules">Protocol</a>
+      </div>
+      <button class="sfx-btn" id="sfx-btn" type="button" aria-pressed="false" title="Toggle 8-bit arcade sound effects">
+        <span class="sfx-dot"></span> SFX: OFF
+      </button>
+    </div>
+  </nav>
+
+  <!-- JOYFUL BOMBERMAN EXPERIMENT HERO -->
+  <header class="stage-hero">
+    <div class="stage-pattern" aria-hidden="true"></div>
+    <div class="wrap hero-layout">
+      <div class="hero-copy">
+        <div class="season-pill">
+          <span class="pulse-dot"></span>
+          <span>FUN AI EXPERIMENT #01 · OPENCODE GO ROSTER · 9×9 ARENA · 0 DRAWS</span>
+        </div>
+        <h1>8 AI MODELS.<br><span class="hl">ONE BLAST ARENA.</span></h1>
+        <p class="hero-lede">
+          Just for fun &amp; curiosity, we locked <strong>8 models available on OpenCode Go</strong> inside a deterministic <strong>Bomberman</strong> arena — text-only map, simultaneous moves, rapid Sudden Death, and cross-match memory.
+          <em>Disclaimer: This is a playful small-sample experiment on OpenCode Go models, not an exhaustive benchmark of every flagship frontier model.</em>
+          Still, the results were wild: one model won for <strong>$3.72</strong>, another reached the Final for <strong>6 cents</strong>, and <strong>56% of deaths</strong> were self-blasts!
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn btn-flame" href="#arena">▶ Watch Real Grand Final</a>
+          <a class="btn btn-cream" href="#lab">Explore Experiment Charts</a>
+        </div>
+
+        <div class="powerup-stats">
+          <div class="pu-stat pu-fire">
+            <span class="pu-tag">MODELS</span>
+            <strong id="fact-models">8</strong>
+            <small>OpenCode Go roster</small>
+          </div>
+          <div class="pu-stat pu-bomb">
+            <span class="pu-tag">REAL CALLS</span>
+            <strong id="fact-matches">867</strong>
+            <small id="fact-matches-sub">5 matches · 1.73M tok</small>
+          </div>
+          <div class="pu-stat pu-speed">
+            <span class="pu-tag">CHAMPION</span>
+            <strong id="fact-leader">Grok 4.7</strong>
+            <small id="fact-leader-name">10p tiebreak · 0 self-blasts</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: BOMBERMAN CHAMPION PODIUM CARD -->
+      <div class="podium-card">
+        <div class="podium-head">
+          <span class="arcade-tag">EXPERIMENT #01 PODIUM</span>
+          <span class="live-tag">GRAND FINAL</span>
+        </div>
+        <div class="podium-mascots">
+          <img class="fighter-white" src="img/bot-champ.svg" alt="Original AI Bomber Champion robot mascot celebrating" width="168" height="196">
+          <div class="vs-burst" aria-hidden="true">BOOM!</div>
+          <img class="fighter-black" src="img/bot-rival.svg" alt="Original AI Bomber rival robot mascot holding a pixel bomb" width="142" height="168">
+        </div>
+        <div class="podium-steps" id="podium-steps">
+          <!-- Populated dynamically from real leaderboard.json -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Iconic Bomberman tiled brick + steel divider -->
+    <div class="stage-strip" aria-hidden="true"></div>
+  </header>
+
+  <main>
+    <div class="wrap main-stack">
+
+      <!-- 1. TOURNAMENT CUP: GROUP A + GROUP B -> GRAND FINAL -->
+      <section class="card reveal" id="cup" aria-labelledby="cup-title">
+        <div class="card-head head-gold">
+          <div>
+            <span class="kicker">OFFICIAL TOURNAMENT RESULTS</span>
+            <h2 id="cup-title">4+4 Group Stage → Grand Final</h2>
+          </div>
+          <span class="head-sub" id="cup-scoring">1st +10 · 2nd +6 · 3rd +3 · 4th +1 · Kill +4 · Self-Blast -2</span>
+        </div>
+        <div class="card-body">
+          <div class="cup-grid" id="cup-grid"></div>
+        </div>
+      </section>
+
+      <!-- 2. REAL MATCH REPLAYS + PLAYABLE BOMBERMAN ARCADE CABINET -->
+      <section class="card reveal" id="arena" aria-labelledby="arena-title">
+        <div class="card-head head-emerald">
+          <div>
+            <span class="kicker" id="arena-kicker">REAL RECORDED MATCH REPLAYS</span>
+            <h2 id="arena-title">Watch All 5 Real AI Matches — or Play Yourself!</h2>
+          </div>
+          <button class="btn btn-gold btn-sm" id="btn-human-mode" type="button" aria-pressed="false">
+            🎮 Switch to Playable Mode (WASD + Space)
+          </button>
+        </div>
+
+        <div class="card-body">
+          <div class="arena-grid">
+            <div class="cabinet">
+              <div class="replay-bar" id="replay-bar" aria-label="Choose real tournament match"></div>
+              <div class="cabinet-hud">
+                <div class="hud-p" data-p="0"><span class="pdot p0"></span><b id="hud-n0">P1</b><em id="hud-s0">0</em></div>
+                <div class="hud-p" data-p="1"><span class="pdot p1"></span><b id="hud-n1">P2</b><em id="hud-s1">0</em></div>
+                <div class="hud-clock" id="hud-clock">T0</div>
+                <div class="hud-p" data-p="2"><span class="pdot p2"></span><b id="hud-n2">P3</b><em id="hud-s2">0</em></div>
+                <div class="hud-p" data-p="3"><span class="pdot p3"></span><b id="hud-n3">P4</b><em id="hud-s3">0</em></div>
+              </div>
+              <canvas id="arena-canvas" width="540" height="540" aria-label="Bomberman 9 by 9 live match replay"></canvas>
+              <div class="timeline-row" id="replay-timeline-row">
+                <button class="ctrl-btn" id="btn-prev" type="button" title="Previous tick">◀</button>
+                <input id="replay-slider" type="range" min="0" max="0" value="0" aria-label="Replay tick">
+                <button class="ctrl-btn" id="btn-next" type="button" title="Next tick">▶</button>
+                <span class="tick-badge" id="replay-tick-badge">Tick 0 / 0</span>
+              </div>
+              <div class="cabinet-controls">
+                <button class="ctrl-btn" id="btn-play" type="button" aria-pressed="true">Pause</button>
+                <button class="ctrl-btn" id="btn-speed" type="button">Speed: 2×</button>
+                <button class="ctrl-btn" id="btn-reset" type="button">Restart</button>
+                <button class="ctrl-btn ctrl-boom" id="btn-chaos" type="button" hidden>Drop Chaos Bomb!</button>
+                <span class="kb-hint" id="kb-hint" hidden>Controls: <b>WASD / Arrows</b> move · <b>Space</b> bomb</span>
+              </div>
+            </div>
+
+            <aside class="feed-panel">
+              <div class="feed-title">
+                <h3 id="feed-heading">Live AI Brain Feed</h3>
+                <span class="live-dot-sm" id="feed-badge">REPLAY</span>
+              </div>
+              <div id="brain-cards" class="brain-cards"></div>
+              <ul id="mcp-feed" hidden></ul>
+              <div class="pu-legend">
+                <span class="pu-chip f">F · Fire-Up (+1 Blast)</span>
+                <span class="pu-chip b">B · Bomb-Up (+1 Cap)</span>
+                <span class="pu-chip s">SD · Tick 30 Wall Drop</span>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. FIGHTER RANKINGS LEADERBOARD -->
+      <section class="card reveal" id="leaderboard" aria-labelledby="lb-title">
+        <div class="card-head head-cobalt">
+          <div>
+            <span class="kicker">VERIFIED STANDINGS · 100% REAL TELEMETRY</span>
+            <h2 id="lb-title">AI Fighter Leaderboard</h2>
+          </div>
+          <div class="filter-menu">
+            <button class="filter-btn" id="filter-btn" type="button" aria-expanded="false" aria-controls="filters">
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2h14v2l-5 5v6l-4-2V9L1 4z"/></svg>
+              <span>Filters</span>
+              <span class="filter-count" id="filter-count" hidden></span>
+            </button>
+            <div class="filters" id="filters" role="group" aria-label="Filter rankings" hidden>
+              <label class="pick">Lab <select id="f-lab"><option value="">All 8 labs</option></select></label>
+              <label class="toggle"><input type="checkbox" id="f-finalist"> Finalists only</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="metric-pills" id="tabs" role="group" aria-label="Metric"></div>
+          <p class="metric-note" id="metric-note" aria-live="polite"></p>
+
+          <div class="board loading" id="board">
+            <noscript><p class="noscript">Enable JavaScript to view the interactive leaderboard, or inspect <a href="data/leaderboard.json">data/leaderboard.json</a>.</p></noscript>
+          </div>
+          <p class="empty" id="board-empty" aria-live="polite"></p>
+          <div class="axis-row" aria-hidden="true"><div class="axis" id="axis"></div></div>
+          <div class="legend" aria-hidden="true">
+            <span><i class="ldot"></i>Single match</span>
+            <span><i class="lmed"></i>Tournament stat</span>
+            <span>Click any fighter for their real scouting report &amp; match log</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. EXPERIMENT LAB: FINDINGS & INTERACTIVE CHARTS -->
+      <section class="card reveal" id="lab" aria-labelledby="lab-title">
+        <div class="card-head head-purple">
+          <div>
+            <span class="kicker">AI EXPERIMENT FINDINGS</span>
+            <h2 id="lab-title">Speed, Cost &amp; How AIs Actually Died</h2>
+          </div>
+          <span class="head-sub">Hover any bubble for full match stats</span>
+        </div>
+        <div class="card-body">
+          <div class="findings-grid" id="findings-grid"></div>
+
+          <div class="lab-charts">
+            <div class="chart-box">
+              <h3>💸 Cost vs Survival Map</h3>
+              <p class="csub">Top-left = cheap &amp; deadly. Bubble size = bombs placed + bricks broken.</p>
+              <svg class="lab-svg" id="scatter-svg" viewBox="0 0 540 300"></svg>
+            </div>
+            <div class="chart-box">
+              <h3>🧠 Reasoning Tokens &amp; Think Speed</h3>
+              <p class="csub">Average hidden thinking tokens per tick &amp; seconds spent per move.</p>
+              <div class="speed-bars" id="speed-bars"></div>
+            </div>
+          </div>
+
+          <div class="chart-box" style="margin-top:16px">
+            <h3>💀 Death Anatomy Across All 5 Matches</h3>
+            <p class="csub">How every single elimination actually happened in Experiment #01.</p>
+            <div class="anatomy-wrap">
+              <svg class="lab-svg" id="donut-svg" viewBox="0 0 200 200" style="max-width:185px;margin:0 auto"></svg>
+              <div class="anatomy-list" id="anatomy-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. TOURNAMENT AWARDS & REAL AI BRAIN QUOTES -->
+      <section class="card reveal" id="awards" aria-labelledby="awards-title">
+        <div class="card-head head-flame">
+          <div>
+            <span class="kicker">FUN TELEMETRY &amp; INTERCEPTED THOUGHTS</span>
+            <h2 id="awards-title">Tournament Awards &amp; Famous Last Words</h2>
+          </div>
+          <span class="head-sub">Verbatim reasoning logged on every tick</span>
+        </div>
+        <div class="card-body">
+          <div class="awards-grid" id="awards-grid"></div>
+          <div class="quote-tabs" id="quote-tabs"></div>
+          <div class="quotes-grid" id="quotes-grid"></div>
+        </div>
+      </section>
+
+      <!-- 6. HEAD-TO-HEAD VS MODE COMPARATOR -->
+      <section class="card reveal" id="vs" aria-labelledby="vs-title">
+        <div class="card-head head-cobalt">
+          <div>
+            <span class="kicker">HEAD-TO-HEAD SHOWDOWN</span>
+            <h2 id="vs-title">VS Mode: Compare Any Two Models</h2>
+          </div>
+          <button class="btn btn-cream btn-sm" id="vs-random" type="button">Random Matchup</button>
+        </div>
+
+        <div class="card-body">
+          <div class="vs-pickers">
+            <label class="vs-slot slot-a">
+              <span>FIGHTER A</span>
+              <select id="vs-a" aria-label="Select Fighter A"></select>
+            </label>
+            <div class="vs-emblem" aria-hidden="true">VS</div>
+            <label class="vs-slot slot-b">
+              <span>FIGHTER B</span>
+              <select id="vs-b" aria-label="Select Fighter B"></select>
+            </label>
+          </div>
+          <div class="vs-board" id="vs-board"></div>
+        </div>
+      </section>
+
+      <!-- 7. REAL EXPERIMENT SNAPSHOTS (100% ORIGINAL DATA-GENERATED FRAMES) -->
+      <section class="card reveal" id="gallery" aria-labelledby="gal-title">
+        <div class="card-head head-gold">
+          <div>
+            <span class="kicker">CAPTURED FROM REAL MATCHES</span>
+            <h2 id="gal-title">Key Moments from Experiment #01</h2>
+          </div>
+          <span class="head-sub">Exact board frames rendered directly from our JSONL match logs</span>
+        </div>
+        <div class="card-body">
+          <div class="bento-shots">
+            <figure class="snap snap-wide">
+              <img src="img/snap-final-snipe.svg" width="708" height="472" loading="lazy" decoding="async" alt="Real board frame from Grand Final Tick 21 showing GPT-6 Luna eliminating Kimi K3.1 Pro with a chain explosion">
+              <figcaption>
+                <span class="snap-badge">GRAND FINAL · TICK 21</span>
+                <strong>The $0.06 Snipe.</strong> GPT-6 Luna triggered a chain blast down column 7 and eliminated Kimi K3.1 Pro — proving a 4-tick fuse on a 9×9 grid creates real tactical kills.
+              </figcaption>
+            </figure>
+            <figure class="snap">
+              <img src="img/snap-corner-trap.svg" width="428" height="472" loading="lazy" decoding="async" alt="Real board frame from Group A Match 1 Tick 5 showing GLM-5.4 self-destructing in the bottom-right corner">
+              <figcaption>
+                <span class="snap-badge">GROUP A · TICK 5</span>
+                <strong>The classic corner self-blast.</strong> GLM-5.4 dropped a bomb on (7,7) on turn 1 and sealed its own exit — then used its Reflexion playbook to survive 49 ticks in Match 2!
+              </figcaption>
+            </figure>
+            <figure class="snap">
+              <img src="img/snap-sudden-death.svg" width="428" height="472" loading="lazy" decoding="async" alt="Real board frame from Grand Final Tick 67 showing Sudden Death steel blocks closing in as Grok 4.7 defeats DeepSeek V4.1 Flash">
+              <figcaption>
+                <span class="snap-badge">GRAND FINAL · TICK 67</span>
+                <strong>Zero draws, guaranteed finish.</strong> With steel walls sealing every outer ring from tick 30, DeepSeek V4.1 Flash was crushed at (4,5) leaving Grok 4.7 as the last bot standing.
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. EXPERIMENT PROTOCOL & RAW DATA -->
+      <section class="card reveal" id="rules" aria-labelledby="rules-title">
+        <div class="card-head head-dark">
+          <div>
+            <span class="kicker">FAIR &amp; REPRODUCIBLE BENCHMARK</span>
+            <h2 id="rules-title">Experiment Protocol &amp; Raw Match Logs</h2>
+          </div>
+          <span class="head-sub">Text-only map · Equal effort · 0 time-limit draws</span>
+        </div>
+        <div class="card-body">
+          <div class="rules-grid">
+            <div class="rule-tile"><span>01</span><h3>9×9 Mirror-Symmetric Arena</h3><p>All 4 corners are mathematically identical. Group matches replay the exact same map seed with rotated corners so spawn luck is zero.</p></div>
+            <div class="rule-tile"><span>02</span><h3>4-Tick Fuse &amp; Rapid Sudden Death</h3><p>Starting at tick 30, one steel block drops every tick in an inward spiral — sealing the full map by tick 69 and guaranteeing a decisive finish.</p></div>
+            <div class="rule-tile"><span>03</span><h3>Equal Effort &amp; Clean Memory</h3><p>All 8 models ran at identical <code>medium</code> effort via OpenCode Go. Playbooks persisted within each group and reset before the Grand Final.</p></div>
+            <div class="rule-tile"><span>04</span><h3>Transparent Telemetry</h3><p>Every tick logs the exact action, reasoning quote, thinking tokens, latency, and list-price cost — re-simulatable from the JSONL match files.</p></div>
+          </div>
+
+          <div class="mcp-terminal">
+            <div class="term-bar">
+              <i></i><i></i><i></i>
+              <span>bomberman-bench · simultaneous json protocol</span>
+            </div>
+            <div class="term-body">
+              <div class="term-tools">
+                <code>"UP"</code>
+                <code>"DOWN"</code>
+                <code>"LEFT"</code>
+                <code>"RIGHT"</code>
+                <code>"PLACE_BOMB"</code>
+                <code>"WAIT"</code>
+                <code>9×9 ASCII Grid</code>
+                <code>Adjacent Tiles</code>
+                <code>Reflexion Playbook</code>
+              </div>
+              <p class="term-note">Every surviving model sees the exact same deterministic board state each tick and responds simultaneously with <code>{"reasoning": "...", "action": "..."}</code>. No vision cheats, no pathfinding helpers.</p>
+            </div>
+          </div>
+
+          <details class="all-matches-wrap">
+            <summary>View complete Match-by-Match raw table (<span id="games-sub">loading…</span>)</summary>
+            <div id="all-games"></div>
+          </details>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-in">
+      <div class="logo">
+        <span class="logo-badge"><img src="favicon.svg" width="20" height="20" alt="" aria-hidden="true"></span>
+        <span>BOMBER<strong>BENCH</strong></span>
+      </div>
+      <p>Experiment #01 · Real OpenCode Go Cup · December 2026</p>
+      <a class="btn btn-cream btn-sm" href="data/leaderboard.json">Download Raw JSON</a>
+    </div>
+  </footer>
+
+  <div class="tip" id="tip" role="tooltip"></div>
+</body>
+</html>
